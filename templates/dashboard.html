@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block main_class %}page page--wide{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Portfolio overview</p>
+    <h1 class="page-title">Your positions, valued daily.</h1>
+  </div>
+  <a class="btn btn--primary" href="/activities/new">Add activity <span aria-hidden="true">&rarr;</span></a>
+</header>
+
+{% if summary.has_positions %}
+<section class="hero reveal">
+  <div class="hero__lede">
+    <p class="eyebrow eyebrow--ink">Net portfolio value (USD)</p>
+    <p class="hero__number">{{ summary.net_value_usd | usd }}</p>
+    <p class="hero__sub">
+      Invested cost {{ summary.invested_cost_usd | usd }}
+      <span class="hero__sep" aria-hidden="true">/</span>
+      Unrealised gain <strong>{{ summary.gain_loss_usd | signed_usd }}</strong>
+      ({{ summary.gain_loss_pct | signed_percent }})
+    </p>
+  </div>
+  <div class="hero__rail">
+    <span class="sticker">Unrealised {{ summary.gain_loss_pct | signed_percent }}</span>
+    <dl class="hero__stats">
+      <div><dt>Accounts</dt><dd>{{ summary.account_count }}</dd></div>
+      <div><dt>Holdings</dt><dd>{{ summary.holding_count }}</dd></div>
+      <div><dt>Symbols</dt><dd>{{ summary.asset_count }}</dd></div>
+    </dl>
+    <p class="hero__rail-note">Valuation uses the manual prices and FX rates on the <a class="link link--arrow" href="/prices">Prices</a> screen.</p>
+  </div>
+</section>
+
+<section class="panel reveal reveal--late" aria-labelledby="perf-heading">
+  <header class="panel__head">
+    <div>
+      <h2 class="panel__title" id="perf-heading">Value over the last {{ performance_days }} days</h2>
+      <p class="panel__hint">Solid line: market value in USD. Dashed line: invested cost.</p>
+    </div>
+    <p class="panel__figure">{{ series[-1].value_usd | usd }}</p>
+  </header>
+  <div class="chart" id="performance-chart" data-point-count="{{ series | length }}">
+    <noscript><p class="chart__fallback">Enable JavaScript to see the {{ performance_days }}-day SVG chart. Summary figures above are rendered server-side.</p></noscript>
+  </div>
+  <script id="performance-data" type="application/json">{{ series | tojson }}</script>
+</section>
+
+<section class="panel reveal reveal--later" id="allocation-panel" aria-labelledby="alloc-heading">
+  <header class="panel__head panel__head--split">
+    <div>
+      <h2 class="panel__title" id="alloc-heading">Allocation</h2>
+      <p class="panel__hint">Current market value in USD, converted with your manual FX rates.</p>
+    </div>
+    <div class="segmented" role="group" aria-label="Allocation dimension">
+      <button type="button" class="segmented__btn is-active" data-mode="sector" aria-pressed="true">Sector</button>
+      <button type="button" class="segmented__btn" data-mode="currency" aria-pressed="false">Currency</button>
+    </div>
+  </header>
+  <div class="allocation">
+    <div class="allocation__chart">
+      <div class="donut" id="allocation-donut" aria-hidden="true"></div>
+      <p class="allocation__total"><span>Total</span><strong>{{ allocation.sector.total_usd | usd }}</strong></p>
+    </div>
+    <div class="allocation__legend" data-legend-block="sector">
+      {% for slice in allocation.sector.slices %}
+      <div class="legend-row">
+        <span class="swatch swatch--{{ loop.index0 % 6 + 1 }}" aria-hidden="true"></span>
+        <span class="legend-row__label">{{ slice.label }}</span>
+        <span class="legend-row__value">{{ slice.value_usd | usd }}</span>
+        <span class="legend-row__weight">{{ slice.weight | percent }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="allocation__legend" data-legend-block="currency" hidden>
+      {% for slice in allocation.currency.slices %}
+      <div class="legend-row">
+        <span class="swatch swatch--{{ loop.index0 % 6 + 1 }}" aria-hidden="true"></span>
+        <span class="legend-row__label">{{ slice.label }}</span>
+        <span class="legend-row__value">{{ slice.value_usd | usd }}</span>
+        <span class="legend-row__weight">{{ slice.weight | percent }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <script id="allocation-data" type="application/json">{{ allocation | tojson }}</script>
+</section>
+
+<section class="panel" aria-labelledby="recent-heading">
+  <header class="panel__head">
+    <div>
+      <h2 class="panel__title" id="recent-heading">Recent activity</h2>
+      <p class="panel__hint">Newest first. Fees are already reflected in the cash impact column.</p>
+    </div>
+    <a class="link link--arrow" href="/activities">Full ledger <span aria-hidden="true">&rarr;</span></a>
+  </header>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Type</th>
+          <th scope="col">Symbol</th>
+          <th scope="col">Account</th>
+          <th scope="col" class="num">Quantity</th>
+          <th scope="col" class="num">Price</th>
+          <th scope="col" class="num">Fee</th>
+          <th scope="col" class="num">Cash impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recent %}
+        <tr>
+          <td data-label="Date">{{ row.trade_date | human_date }}</td>
+          <td data-label="Type"><span class="pill pill--{{ row.type | lower }}">{{ row.type | capitalize }}</span></td>
+          <td data-label="Symbol"><a class="link" href="/holdings/{{ row.asset_id }}">{{ row.symbol }}</a></td>
+          <td data-label="Account">{{ row.account_name }}</td>
+          <td class="num" data-label="Quantity">{{ row.quantity | shares }}</td>
+          <td class="num" data-label="Price">{{ row.unit_price | money(row.currency) }}</td>
+          <td class="num" data-label="Fee">{{ row.fee | usd }}</td>
+          <td class="num" data-label="Cash impact">{{ row.cash_impact | signed_usd }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>No positions yet</h2>
+  <p>Record your first buy or dividend and Folioview derives holdings, valuation and allocation from it.</p>
+  <a class="btn btn--primary" href="/activities/new">Add your first activity <span aria-hidden="true">&rarr;</span></a>
+  <p class="empty-state__meta">{{ summary.account_count }} accounts ready · {{ summary.activity_count }} activities in the ledger</p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/chart.js" defer></script>
+<script src="/static/js/allocation.js" defer></script>
+<script src="/static/js/dashboard.js" defer></script>
+{% endblock %}

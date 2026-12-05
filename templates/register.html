@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/auth.css">{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block main_class %}auth-grid{% endblock %}
+{% block content %}
+<section class="auth-lede">
+  <p class="auth-lede__mark">Folioview</p>
+  <h1 class="auth-lede__title">Start with<br>two portfolios.</h1>
+  <p class="auth-lede__copy">
+    Every new account opens with a brokerage and a retirement portfolio, so your first
+    buy lands somewhere real. Prices stay under your control — nothing is fetched from the network.
+  </p>
+  <ul class="auth-lede__list">
+    <li>Password stored as a salted scrypt hash</li>
+    <li>Session cookie is HttpOnly and SameSite=Lax</li>
+    <li>Your ledger, your valuation — exportable SQLite</li>
+  </ul>
+</section>
+
+<section class="auth-card">
+  <header class="auth-card__head">
+    <h2>Create account</h2>
+    <p class="auth-card__sub">Already tracking? <a class="link" href="/login">Sign in</a></p>
+  </header>
+
+  <form method="post" action="/register" class="form" novalidate>
+    <div class="field{% if errors.display_name %} field--invalid{% endif %}">
+      <label for="display_name">Display name</label>
+      <input id="display_name" name="display_name" type="text" autocomplete="name"
+             value="{{ form.display_name }}" placeholder="Alex Morgan"
+             {% if errors.display_name %}aria-invalid="true" aria-describedby="display-name-error"{% endif %} required>
+      {% if errors.display_name %}<p class="field__error" id="display-name-error">{{ errors.display_name }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.email %} field--invalid{% endif %}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="username" inputmode="email"
+             value="{{ form.email }}" placeholder="you@example.com"
+             {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} required>
+      {% if errors.email %}<p class="field__error" id="email-error">{{ errors.email }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.password %} field--invalid{% endif %}">
+      <div class="field__label-row">
+        <label for="password">Password</label>
+        <button type="button" class="field__toggle" id="password-toggle" aria-pressed="false">Show</button>
+      </div>
+      <input id="password" name="password" type="password" autocomplete="new-password"
+             placeholder="At least 8 characters"
+             {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %} required>
+      <p class="field__hint">Minimum 8 characters. Stored only as a salted hash.</p>
+      {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.confirm_password %} field--invalid{% endif %}">
+      <label for="confirm_password">Confirm password</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password"
+             placeholder="Repeat your password"
+             {% if errors.confirm_password %}aria-invalid="true" aria-describedby="confirm-error"{% endif %} required>
+      {% if errors.confirm_password %}<p class="field__error" id="confirm-error">{{ errors.confirm_password }}</p>{% endif %}
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--block" id="register-submit">Create account</button>
+  </form>
+
+  <p class="auth-card__foot">Prefer to look around first? <a class="link" href="/login">Use the demo login</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/auth.js" defer></script>{% endblock %}

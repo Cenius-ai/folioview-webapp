@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/holdings.css">{% endblock %}
+{% block main_class %}page page--wide{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a class="link" href="/holdings">Holdings</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ asset.symbol }}</span>
+</nav>
+
+<header class="symbol-head">
+  <div class="symbol-head__main">
+    <p class="eyebrow">{{ asset.asset_class }} · {{ asset.sector }}</p>
+    <h1 class="symbol-head__title">{{ asset.symbol }}</h1>
+    <p class="symbol-head__name">{{ asset.name }}</p>
+  </div>
+  <div class="symbol-head__quote">
+    <p class="symbol-head__price">{{ asset.current_price | money(asset.currency) }}</p>
+    <p class="symbol-head__meta">
+      FX to USD {{ asset.fx_to_usd | number(4) }} · updated {{ asset.updated_at | human_datetime }}
+    </p>
+    <a class="link link--arrow" href="/prices">Edit price <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</header>
+
+<section class="stat-strip" aria-label="Position totals">
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Shares held</span>
+    <span class="stat-strip__value">{{ total_quantity | shares }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Market value</span>
+    <span class="stat-strip__value">{{ market_value_usd | usd }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Invested cost</span>
+    <span class="stat-strip__value">{{ cost_usd | usd }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Unrealised gain</span>
+    <span class="stat-strip__value stat-strip__value--{{ 'up' if gain_usd >= 0 else 'down' }}">
+      {{ gain_usd | signed_usd }} ({{ gain_pct | signed_percent }})
+    </span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Portfolio weight</span>
+    <span class="stat-strip__value">{{ weight | percent }}</span>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="positions-heading">
+  <header class="panel__head">
+    <div>
+      <h2 class="panel__title" id="positions-heading">Positions by account</h2>
+      <p class="panel__hint">Quantity is buys minus sells; dividends never change the share count.</p>
+    </div>
+  </header>
+  {% if positions %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Account</th>
+          <th scope="col" class="num">Quantity</th>
+          <th scope="col" class="num">Average cost</th>
+          <th scope="col" class="num">Market value</th>
+          <th scope="col" class="num">Gain / loss</th>
+          <th scope="col" class="num">Dividends</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in positions %}
+        <tr>
+          <td data-label="Account">{{ row.account_name }}</td>
+          <td class="num" data-label="Quantity">{{ row.quantity | shares }}</td>
+          <td class="num" data-label="Average cost">{{ row.average_cost | money(row.currency) }}</td>
+          <td class="num" data-label="Market value">{{ row.market_value_usd | usd }}</td>
+          <td class="num num--{{ 'up' if row.gain_usd >= 0 else 'down' }}" data-label="Gain / loss">{{ row.gain_usd | signed_usd }}</td>
+          <td class="num" data-label="Dividends">{{ row.dividends_usd | usd }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-inline">No open position in {{ asset.symbol }} — every share has been sold.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="history-heading">
+  <header class="panel__head">
+    <div>
+      <h2 class="panel__title" id="history-heading">Activity history</h2>
+      <p class="panel__hint">Every ledger entry for this symbol, newest first.</p>
+    </div>
+    <a class="link link--arrow" href="/activities/new">Add activity <span aria-hidden="true">&rarr;</span></a>
+  </header>
+  {% if history %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Type</th>
+          <th scope="col">Account</th>
+          <th scope="col" class="num">Quantity</th>
+          <th scope="col" class="num">Unit price</th>
+          <th scope="col" class="num">Fee</th>
+          <th scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in history %}
+        <tr>
+          <td data-label="Date">{{ row.trade_date | human_date }}</td>
+          <td data-label="Type"><span class="pill pill--{{ row.type | lower }}">{{ row.type | capitalize }}</span></td>
+          <td data-label="Account">{{ row.account_name }}</td>
+          <td class="num" data-label="Quantity">{{ row.quantity | shares }}</td>
+          <td class="num" data-label="Unit price">{{ row.unit_price | money(asset.currency) }}</td>
+          <td class="num" data-label="Fee">{{ row.fee | usd }}</td>
+          <td data-label="Note">{{ row.note or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-inline">No activity recorded for {{ asset.symbol }} yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

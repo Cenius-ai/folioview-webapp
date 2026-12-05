@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/auth.css">{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block main_class %}auth-grid{% endblock %}
+{% block content %}
+<section class="auth-lede">
+  <p class="auth-lede__mark">Folioview</p>
+  <h1 class="auth-lede__title">Every position,<br>one ledger.</h1>
+  <p class="auth-lede__copy">
+    Holdings grouped by asset class and account, buy/sell/dividend activity with fees,
+    a 90-day value curve, and sector plus currency allocation — all from prices you control.
+  </p>
+  <ul class="auth-lede__list">
+    <li>13 seeded symbols across USD, EUR and GBP</li>
+    <li>Derived holdings — the ledger is the source of truth</li>
+    <li>Zero external market data, zero API keys</li>
+  </ul>
+</section>
+
+<section class="auth-card">
+  <header class="auth-card__head">
+    <h2>Sign in</h2>
+    <p class="auth-card__sub">New here? <a class="link" href="/register">Create an account</a> — two default portfolios are set up for you.</p>
+  </header>
+
+  {% if errors.form %}
+  <div class="alert alert--error" role="alert">{{ errors.form }}</div>
+  {% endif %}
+
+  <form method="post" action="/login" class="form" novalidate>
+    <input type="hidden" name="next" value="{{ next_path }}">
+
+    <div class="field{% if errors.email %} field--invalid{% endif %}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="username" inputmode="email"
+             value="{{ form.email }}" placeholder="you@example.com"
+             {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} required>
+      {% if errors.email %}<p class="field__error" id="email-error">{{ errors.email }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.password %} field--invalid{% endif %}">
+      <div class="field__label-row">
+        <label for="password">Password</label>
+        <button type="button" class="field__toggle" id="password-toggle" aria-pressed="false">Show</button>
+      </div>
+      <input id="password" name="password" type="password" autocomplete="current-password"
+             placeholder="Your password"
+             {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %} required>
+      {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--block" id="login-submit">Sign in</button>
+  </form>
+
+  <div class="demo">
+    <p class="demo__title"><span class="sticker sticker--sm">Demo</span> Explore with seeded data</p>
+    <dl class="demo__creds">
+      <div><dt>Email</dt><dd>cenius@cenius.ai</dd></div>
+      <div><dt>Password</dt><dd>cenius</dd></div>
+    </dl>
+    <div class="demo__actions">
+      <button type="button" class="btn btn--ghost" id="use-demo">Use demo credentials</button>
+      <form method="post" action="/demo-login" class="demo__quick">
+        <button type="submit" class="link link--arrow">One-click demo sign in <span aria-hidden="true">&rarr;</span></button>
+      </form>
+    </div>
+    <p class="demo__note">Second demo login: demo@folioview.app / demo1234</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/auth.js" defer></script>{% endblock %}

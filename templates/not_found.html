@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main_class %}page{% endblock %}
+{% block content %}
+<section class="empty-state">
+  <h2>{{ message }}</h2>
+  <p>The page you asked for is not available. Your data is untouched.</p>
+  <a class="btn btn--primary" href="/dashboard">Back to the dashboard <span aria-hidden="true">&rarr;</span></a>
+</section>
+{% endblock %}

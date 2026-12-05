@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/prices.css">{% endblock %}
+{% block main_class %}page page--wide{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Manual market data</p>
+    <h1 class="page-title">You set the prices.</h1>
+    <p class="page-sub">Folioview ships no market feed. Edit a price or FX rate and today's snapshot is upserted, so the dashboard and holdings revalue immediately.</p>
+  </div>
+  <span class="sticker">Manual</span>
+</header>
+
+{% if assets %}
+<section class="panel" aria-labelledby="prices-heading">
+  <header class="panel__head">
+    <div>
+      <h2 class="panel__title" id="prices-heading">Symbols</h2>
+      <p class="panel__hint">Prices are quoted in the symbol's own currency. FX to USD converts foreign holdings into the USD portfolio total.</p>
+    </div>
+  </header>
+  <div class="table-wrap">
+    <table class="table table--prices">
+      <thead>
+        <tr>
+          <th scope="col">Symbol</th>
+          <th scope="col">Class</th>
+          <th scope="col">Sector</th>
+          <th scope="col">Currency</th>
+          <th scope="col" class="num">Price</th>
+          <th scope="col" class="num">FX to USD</th>
+          <th scope="col">Updated</th>
+          <th scope="col"><span class="visually-hidden">Save</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for asset in assets %}
+        <tr class="{% if row_errors.get(asset.id) %}row--invalid{% endif %}">
+          <td data-label="Symbol">
+            <a class="link link--strong" href="/holdings/{{ asset.id }}">{{ asset.symbol }}</a>
+            <span class="cell-sub">{{ asset.name }}</span>
+          </td>
+          <td data-label="Class">{{ asset.asset_class }}</td>
+          <td data-label="Sector">{{ asset.sector }}</td>
+          <td data-label="Currency">{{ asset.currency }}</td>
+          <td class="num" data-label="Price">
+            <label class="visually-hidden" for="price-{{ asset.id }}">{{ asset.symbol }} price</label>
+            <input class="input input--compact{% if row_errors.get(asset.id, {}).get('price') %} input--invalid{% endif %}"
+                   id="price-{{ asset.id }}" form="asset-form-{{ asset.id }}" name="price"
+                   type="number" step="any" min="0.000001" inputmode="decimal"
+                   value="{{ draft.get(asset.id, {}).get('price', asset.current_price) }}"
+                   {% if row_errors.get(asset.id, {}).get('price') %}aria-invalid="true" aria-describedby="price-error-{{ asset.id }}"{% endif %}>
+            {% if row_errors.get(asset.id, {}).get('price') %}
+            <span class="field__error" id="price-error-{{ asset.id }}">{{ row_errors[asset.id]['price'] }}</span>
+            {% endif %}
+          </td>
+          <td class="num" data-label="FX to USD">
+            <label class="visually-hidden" for="fx-{{ asset.id }}">{{ asset.symbol }} FX to USD</label>
+            <input class="input input--compact{% if row_errors.get(asset.id, {}).get('fx_to_usd') %} input--invalid{% endif %}"
+                   id="fx-{{ asset.id }}" form="asset-form-{{ asset.id }}" name="fx_to_usd"
+                   type="number" step="any" min="0.000001" inputmode="decimal"
+                   value="{{ draft.get(asset.id, {}).get('fx_to_usd', asset.fx_to_usd) }}"
+                   {% if row_errors.get(asset.id, {}).get('fx_to_usd') %}aria-invalid="true" aria-describedby="fx-error-{{ asset.id }}"{% endif %}>
+            {% if row_errors.get(asset.id, {}).get('fx_to_usd') %}
+            <span class="field__error" id="fx-error-{{ asset.id }}">{{ row_errors[asset.id]['fx_to_usd'] }}</span>
+            {% endif %}
+          </td>
+          <td data-label="Updated">{{ asset.updated_at | human_datetime }}</td>
+          <td data-label="Save" class="row-actions">
+            <form id="asset-form-{{ asset.id }}" method="post" action="/prices/{{ asset.id }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn--ghost btn--sm">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>No symbols yet</h2>
+  <p>The price table is empty. Run the seed command (<code>python3 -m folioview.seed</code>) to load the demo symbol catalogue.</p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/prices.js" defer></script>{% endblock %}

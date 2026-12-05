@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/activities.css">{% endblock %}
+{% block main_class %}page page--wide{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Ledger</p>
+    <h1 class="page-title">Buys, sells and dividends.</h1>
+  </div>
+  <a class="btn btn--primary" href="/activities/new">Add activity <span aria-hidden="true">&rarr;</span></a>
+</header>
+
+{% if rows %}
+<section class="stat-strip" aria-label="Ledger totals">
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Entries</span>
+    <span class="stat-strip__value">{{ totals.count }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Buys / sells / dividends</span>
+    <span class="stat-strip__value">{{ totals.buys }} / {{ totals.sells }} / {{ totals.dividends }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Fees paid</span>
+    <span class="stat-strip__value">{{ totals.fees | usd }}</span>
+  </div>
+  <div class="stat-strip__item stat-strip__item--sticker">
+    <span class="sticker">{{ totals.count }} entries</span>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="ledger-heading">
+  <header class="panel__head">
+    <div>
+      <h2 class="panel__title" id="ledger-heading">All activity</h2>
+      <p class="panel__hint">Newest first. Cash impact already includes the fee.</p>
+    </div>
+  </header>
+  <div class="table-wrap">
+    <table class="table table--ledger">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Type</th>
+          <th scope="col">Symbol</th>
+          <th scope="col">Account</th>
+          <th scope="col" class="num">Quantity</th>
+          <th scope="col" class="num">Price</th>
+          <th scope="col" class="num">Fee</th>
+          <th scope="col" class="num">Cash impact</th>
+          <th scope="col">Note</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td data-label="Date">{{ row.trade_date | human_date }}<span class="cell-sub">{{ row.trade_date | relative_day }}</span></td>
+          <td data-label="Type"><span class="pill pill--{{ row.type | lower }}">{{ row.type | capitalize }}</span></td>
+          <td data-label="Symbol"><a class="link link--strong" href="/holdings/{{ row.asset_id }}">{{ row.symbol }}</a></td>
+          <td data-label="Account">{{ row.account_name }}</td>
+          <td class="num" data-label="Quantity">{{ row.quantity | shares }}</td>
+          <td class="num" data-label="Price">{{ row.unit_price | money(row.currency) }}</td>
+          <td class="num" data-label="Fee">{{ row.fee | usd }}</td>
+          <td class="num" data-label="Cash impact">{{ row.cash_impact | signed_usd }}</td>
+          <td data-label="Note">{{ row.note or "—" }}</td>
+          <td data-label="Actions" class="row-actions">
+            <a class="link" href="/activities/{{ row.id }}/edit">Edit</a>
+            <details class="confirm">
+              <summary class="link link--danger">Delete</summary>
+              <form method="post" action="/activities/{{ row.id }}/delete" class="confirm__form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <p>Delete this {{ row.type | lower }} of {{ row.quantity | shares }} {{ row.symbol }}?</p>
+                <div class="confirm__actions">
+                  <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                </div>
+              </form>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>No activities yet</h2>
+  <p>The ledger is empty. Add your first buy or dividend and everything else — holdings, valuation, charts — fills in.</p>
+  <a class="btn btn--primary" href="/activities/new">Add your first activity <span aria-hidden="true">&rarr;</span></a>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page_title %}{{ page_title }} · Folioview{% else %}Folioview — investment portfolio tracker{% endif %}</title>
+  <meta name="description" content="Folioview tracks holdings, buy/sell/dividend activities, portfolio performance and allocation across accounts and currencies.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if current_user %}
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/dashboard">
+        <span class="brand__mark" aria-hidden="true">FV</span>
+        <span class="brand__name">Folioview</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        {% for key, href, label in nav_items %}
+        <a class="nav__link{% if active_nav == key %} is-active{% endif %}" href="{{ href }}"{% if active_nav == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="site-header__account">
+        <span class="account__name" title="{{ current_user.email }}">{{ current_user.display_name }}</span>
+        <form method="post" action="/logout" class="logout-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn--ghost btn--sm">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main id="main" class="{% block main_class %}page{% endblock %}">
+    {% if flash %}
+    <div class="flash flash--{{ flash[0] }}" role="status">
+      <span class="flash__dot" aria-hidden="true"></span>{{ flash[1] }}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <span>Folioview — manual-price portfolio tracking. Sanic + SQLite, no external services.</span>
+    {% if not current_user %}<span class="site-footer__demo">Demo: cenius@cenius.ai / cenius</span>{% endif %}
+  </footer>
+
+  <script src="/static/js/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

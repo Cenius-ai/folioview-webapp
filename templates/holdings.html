@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/holdings.css">{% endblock %}
+{% block main_class %}page page--wide{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Positions</p>
+    <h1 class="page-title">Holdings, grouped twice over.</h1>
+  </div>
+  <div class="page-head__aside">
+    {% if payload.position_count %}<span class="sticker">{{ payload.position_count }} positions</span>{% endif %}
+    <a class="btn btn--primary" href="/activities/new">Add activity <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</header>
+
+{% if payload.holdings %}
+<section class="stat-strip" aria-label="Holdings totals">
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Market value</span>
+    <span class="stat-strip__value">{{ payload.total_market_value_usd | usd }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Invested cost</span>
+    <span class="stat-strip__value">{{ payload.total_cost_usd | usd }}</span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Unrealised gain</span>
+    <span class="stat-strip__value stat-strip__value--{{ 'up' if payload.total_gain_usd >= 0 else 'down' }}">
+      {{ payload.total_gain_usd | signed_usd }} ({{ payload.total_gain_pct | signed_percent }})
+    </span>
+  </div>
+  <div class="stat-strip__item">
+    <span class="stat-strip__label">Positions</span>
+    <span class="stat-strip__value">{{ payload.position_count }} across {{ payload.account_count }} accounts</span>
+  </div>
+</section>
+
+<section class="grouping" aria-labelledby="by-class-heading">
+  <header class="grouping__head">
+    <h2 class="panel__title" id="by-class-heading">By asset class</h2>
+    <p class="panel__hint">Click a group header to expand or collapse it. Weights are share of total market value.</p>
+  </header>
+  {% for group in payload.by_asset_class %}
+  <details class="group" {% if loop.index <= 2 %}open{% endif %}>
+    <summary class="group__summary">
+      <span class="group__chevron" aria-hidden="true"></span>
+      <span class="group__label">{{ group.label }}</span>
+      <span class="group__count">{{ group.holdings | length }} {{ 'position' if group.holdings | length == 1 else 'positions' }}</span>
+      <span class="group__value">{{ group.market_value_usd | usd }}</span>
+      <span class="group__gain group__gain--{{ 'up' if group.gain_usd >= 0 else 'down' }}">{{ group.gain_usd | signed_usd }}</span>
+    </summary>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">Sector</th>
+            <th scope="col" class="num">Quantity</th>
+            <th scope="col" class="num">Avg cost</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col" class="num">Market value</th>
+            <th scope="col" class="num">Gain / loss</th>
+            <th scope="col" class="num">Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in group.holdings %}
+          <tr>
+            <td data-label="Symbol">
+              <a class="link link--strong" href="/holdings/{{ row.asset_id }}">{{ row.symbol }}</a>
+              <span class="cell-sub">{{ row.name }}</span>
+            </td>
+            <td data-label="Sector">{{ row.sector }}</td>
+            <td class="num" data-label="Quantity">{{ row.quantity | shares }}</td>
+            <td class="num" data-label="Avg cost">{{ row.average_cost | money(row.currency) }}</td>
+            <td class="num" data-label="Price">{{ row.current_price | money(row.currency) }}</td>
+            <td class="num" data-label="Market value">{{ row.market_value_usd | usd }}</td>
+            <td class="num num--{{ 'up' if row.gain_usd >= 0 else 'down' }}" data-label="Gain / loss">
+              {{ row.gain_usd | signed_usd }}<span class="cell-sub">{{ row.gain_pct | signed_percent }}</span>
+            </td>
+            <td class="num" data-label="Weight">{{ row.weight | percent }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+
+<section class="grouping" aria-labelledby="by-account-heading">
+  <header class="grouping__head">
+    <h2 class="panel__title" id="by-account-heading">By account</h2>
+    <p class="panel__hint">Two portfolios are created with every account — record activity against each one.</p>
+  </header>
+  {% for group in payload.by_account %}
+  <details class="group" open>
+    <summary class="group__summary">
+      <span class="group__chevron" aria-hidden="true"></span>
+      <span class="group__label">{{ group.label }}</span>
+      <span class="group__count">{{ group.holdings | length }} {{ 'position' if group.holdings | length == 1 else 'positions' }}</span>
+      <span class="group__value">{{ group.market_value_usd | usd }}</span>
+      <span class="group__gain group__gain--{{ 'up' if group.gain_usd >= 0 else 'down' }}">{{ group.gain_usd | signed_usd }}</span>
+    </summary>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">Asset class</th>
+            <th scope="col" class="num">Quantity</th>
+            <th scope="col" class="num">Avg cost (USD)</th>
+            <th scope="col" class="num">Market value</th>
+            <th scope="col" class="num">Gain / loss</th>
+            <th scope="col" class="num">Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in group.holdings %}
+          <tr>
+            <td data-label="Symbol">
+              <a class="link link--strong" href="/holdings/{{ row.asset_id }}">{{ row.symbol }}</a>
+              <span class="cell-sub">{{ row.name }}</span>
+            </td>
+            <td data-label="Asset class">{{ row.asset_class }}</td>
+            <td class="num" data-label="Quantity">{{ row.quantity | shares }}</td>
+            <td class="num" data-label="Avg cost (USD)">{{ row.average_cost_usd | usd }}</td>
+            <td class="num" data-label="Market value">{{ row.market_value_usd | usd }}</td>
+            <td class="num num--{{ 'up' if row.gain_usd >= 0 else 'down' }}" data-label="Gain / loss">{{ row.gain_usd | signed_usd }}</td>
+            <td class="num" data-label="Weight">{{ row.weight | percent }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>No positions yet</h2>
+  <p>Holdings are derived from your activity ledger. Record a buy or a dividend to open your first position.</p>
+  <a class="btn btn--primary" href="/activities/new">Add your first activity <span aria-hidden="true">&rarr;</span></a>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="/static/css/activities.css">{% endblock %}
+{% block main_class %}page page--wide{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a class="link" href="/activities">Activities</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ page_title }}</span>
+</nav>
+
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ "New ledger entry" if not activity else "Editing entry" }}</p>
+    <h1 class="page-title">{{ form_heading }}</h1>
+    <p class="page-sub">{{ form_note }}</p>
+  </div>
+</header>
+
+<section class="panel panel--form">
+  {% if errors %}
+  <div class="alert alert--error" role="alert">Check the highlighted fields and try again.</div>
+  {% endif %}
+  {% include "partials/activity_form.html" %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/activities.js" defer></script>{% endblock %}

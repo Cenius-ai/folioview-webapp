@@ -1,0 +1,89 @@
+<form method="post" action="{{ form_action }}" class="form form--activity" novalidate id="activity-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div class="form__grid">
+    <div class="field{% if errors.type %} field--invalid{% endif %}">
+      <label for="type">Type</label>
+      <select id="type" name="type" {% if errors.type %}aria-invalid="true" aria-describedby="type-error"{% endif %}>
+        {% for option in ['BUY', 'SELL', 'DIVIDEND'] %}
+        <option value="{{ option }}" {% if values.type == option %}selected{% endif %}>{{ option | capitalize }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.type %}<p class="field__error" id="type-error">{{ errors.type }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.trade_date %} field--invalid{% endif %}">
+      <label for="trade_date">Trade date</label>
+      <input id="trade_date" name="trade_date" type="date" value="{{ values.trade_date }}"
+             {% if errors.trade_date %}aria-invalid="true" aria-describedby="date-error"{% endif %} required>
+      {% if errors.trade_date %}<p class="field__error" id="date-error">{{ errors.trade_date }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.account_id %} field--invalid{% endif %}">
+      <label for="account_id">Account</label>
+      <select id="account_id" name="account_id" {% if errors.account_id %}aria-invalid="true" aria-describedby="account-error"{% endif %}>
+        {% for account in accounts %}
+        <option value="{{ account.id }}" {% if values.account_id == account.id | string %}selected{% endif %}>{{ account.name }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.account_id %}<p class="field__error" id="account-error">{{ errors.account_id }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.asset_id %} field--invalid{% endif %}">
+      <label for="asset_id">Symbol</label>
+      <select id="asset_id" name="asset_id" {% if errors.asset_id %}aria-invalid="true" aria-describedby="asset-error"{% endif %}>
+        {% for asset in assets %}
+        <option value="{{ asset.id }}" {% if values.asset_id == asset.id | string %}selected{% endif %}>
+          {{ asset.symbol }} — {{ asset.name }} ({{ asset.currency }})
+        </option>
+        {% endfor %}
+      </select>
+      {% if errors.asset_id %}<p class="field__error" id="asset-error">{{ errors.asset_id }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.quantity %} field--invalid{% endif %}">
+      <label for="quantity">Quantity</label>
+      <input id="quantity" name="quantity" type="number" step="any" min="0.000001" inputmode="decimal"
+             value="{{ values.quantity }}" placeholder="10"
+             {% if errors.quantity %}aria-invalid="true" aria-describedby="quantity-error"{% endif %} required>
+      {% if errors.quantity %}<p class="field__error" id="quantity-error">{{ errors.quantity }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.unit_price %} field--invalid{% endif %}">
+      <label for="unit_price">Unit price</label>
+      <input id="unit_price" name="unit_price" type="number" step="any" min="0.000001" inputmode="decimal"
+             value="{{ values.unit_price }}" placeholder="198.40"
+             {% if errors.unit_price %}aria-invalid="true" aria-describedby="price-error"{% endif %} required>
+      <p class="field__hint">In the symbol's own currency. Dividends: amount per share.</p>
+      {% if errors.unit_price %}<p class="field__error" id="price-error">{{ errors.unit_price }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.fee %} field--invalid{% endif %}">
+      <label for="fee">Fee</label>
+      <input id="fee" name="fee" type="number" step="any" min="0" inputmode="decimal"
+             value="{{ values.fee }}" placeholder="0.00"
+             {% if errors.fee %}aria-invalid="true" aria-describedby="fee-error"{% endif %}>
+      <p class="field__hint">Commission and taxes. Leave blank for zero.</p>
+      {% if errors.fee %}<p class="field__error" id="fee-error">{{ errors.fee }}</p>{% endif %}
+    </div>
+
+    <div class="field field--wide{% if errors.note %} field--invalid{% endif %}">
+      <label for="note">Note <span class="field__optional">(optional)</span></label>
+      <input id="note" name="note" type="text" maxlength="280" value="{{ values.note }}"
+             placeholder="Why this trade? e.g. trimmed after a strong run"
+             {% if errors.note %}aria-invalid="true" aria-describedby="note-error"{% endif %}>
+      {% if errors.note %}<p class="field__error" id="note-error">{{ errors.note }}</p>{% endif %}
+    </div>
+  </div>
+
+  {% if activity %}
+  <p class="form__meta">Created {{ activity.created_at | human_datetime }} · last updated {{ activity.updated_at | human_datetime }}</p>
+  {% endif %}
+
+  <p class="form__preview" id="activity-preview" aria-live="polite"></p>
+
+  <div class="form__actions">
+    <button type="submit" class="btn btn--primary" id="activity-submit">{{ submit_label }}</button>
+    <a class="link" href="/activities">Cancel</a>
+  </div>
+</form>
