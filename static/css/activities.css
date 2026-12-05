@@ -1,0 +1,61 @@
+/* Folioview — activity ledger and the transaction form. */
+
+.table--ledger td {
+  font-size: 14px;
+}
+
+.confirm {
+  display: inline-block;
+  margin-left: var(--space-3);
+  position: relative;
+}
+
+.confirm summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline;
+}
+
+.confirm summary::-webkit-details-marker {
+  display: none;
+}
+
+.confirm__form {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 20;
+  width: min(280px, 78vw);
+  background: var(--background);
+  border: 1px solid var(--negative);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin: 0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.confirm__form p {
+  font-size: 13px;
+  margin-bottom: var(--space-3);
+}
+
+.confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.panel--form .form__grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.panel--form .field__hint {
+  min-height: 1.2em;
+}
+
+@media (max-width: 760px) {
+  .confirm__form {
+    right: auto;
+    left: 0;
+  }
+}

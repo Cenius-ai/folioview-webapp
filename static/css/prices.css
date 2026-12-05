@@ -1,0 +1,33 @@
+/* Folioview — manual price table. */
+
+.table--prices td {
+  vertical-align: middle;
+}
+
+.table--prices .cell-sub {
+  margin-top: 2px;
+}
+
+.row--invalid {
+  background: rgba(255, 157, 143, 0.06);
+}
+
+.table--prices .field__error {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 12px;
+}
+
+.table--prices .row-actions {
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .table--prices td {
+    align-items: center;
+  }
+
+  .table--prices .input--compact {
+    max-width: 12ch;
+  }
+}

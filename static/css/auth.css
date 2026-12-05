@@ -1,0 +1,174 @@
+/* Folioview — authentication surfaces (login, register). */
+
+.auth-grid {
+  width: min(100% - 2rem, 84rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(32px, 6vw, 88px);
+  padding-block: clamp(32px, 6vh, 88px);
+  align-items: start;
+}
+
+.auth-lede__mark {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.auth-lede__title {
+  font-size: clamp(2.3rem, 6vw, 4.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  margin-block: var(--space-5) var(--space-5);
+}
+
+.auth-lede__copy {
+  max-width: 46ch;
+  color: var(--muted-foreground);
+  font-size: 16px;
+}
+
+.auth-lede__list {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  max-width: 46ch;
+}
+
+.auth-lede__list li {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+  font-size: 14px;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.auth-lede__list li::before {
+  content: '→';
+  font-family: var(--font-mono);
+  color: var(--muted-foreground);
+}
+
+.auth-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.auth-card__head {
+  margin-bottom: var(--space-5);
+}
+
+.auth-card__head h2 {
+  font-size: 1.55rem;
+}
+
+.auth-card__sub {
+  margin-top: var(--space-2);
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.auth-card__foot {
+  margin-top: var(--space-5);
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.auth-card .form {
+  gap: var(--space-4);
+}
+
+.demo {
+  margin-top: var(--space-6);
+  border-top: 1px dashed var(--border);
+  padding-top: var(--space-5);
+}
+
+.demo__title {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.demo__creds {
+  margin: var(--space-4) 0 var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.demo__creds div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+}
+
+.demo__creds dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.demo__creds dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.demo__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.demo__quick {
+  margin: 0;
+}
+
+.demo__quick button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-body);
+  color: var(--foreground);
+}
+
+.demo__note {
+  margin-top: var(--space-3);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 900px) {
+  .auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .auth-lede__title {
+    font-size: clamp(2rem, 9vw, 3rem);
+    margin-block: var(--space-4);
+  }
+
+  .auth-lede__list {
+    margin-top: var(--space-5);
+  }
+}

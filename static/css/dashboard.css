@@ -1,0 +1,232 @@
+/* Folioview — dashboard: inverted lead block, chart, allocation. */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  margin-bottom: var(--space-6);
+}
+
+.hero__lede {
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: var(--radius-md);
+  padding: clamp(24px, 4vw, 56px);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 5.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  margin-block: var(--space-3) var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.hero__sub {
+  font-size: 14px;
+  color: #4a3f3c;
+  max-width: 46ch;
+}
+
+.hero__sub strong {
+  color: var(--background);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__sep {
+  color: #8d807c;
+  padding-inline: var(--space-2);
+}
+
+.hero__rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding-top: var(--space-2);
+}
+
+.hero__stats {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.hero__stats div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+}
+
+.hero__stats dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.hero__stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__rail-note {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  max-width: 34ch;
+}
+
+.chart {
+  position: relative;
+  min-height: 240px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart__tooltip {
+  position: absolute;
+  z-index: 5;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.allocation {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: start;
+}
+
+.allocation__chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.donut {
+  width: 180px;
+  height: 180px;
+}
+
+.donut svg {
+  display: block;
+}
+
+.allocation__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 12px;
+  color: var(--muted-foreground);
+  max-width: 180px;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+
+.allocation__total strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.allocation__legend {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+  font-size: 14px;
+}
+
+.legend-row__label {
+  overflow-wrap: anywhere;
+}
+
+.legend-row__value {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.legend-row__weight {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted-foreground);
+  min-width: 4.5ch;
+  text-align: right;
+}
+
+@media (max-width: 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .hero__rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .hero__stats {
+    flex: 1 1 260px;
+  }
+}
+
+@media (max-width: 760px) {
+  .allocation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .donut {
+    width: 150px;
+    height: 150px;
+  }
+
+  .hero__lede {
+    padding: var(--space-5);
+  }
+
+  .legend-row {
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+  }
+
+  .legend-row__weight {
+    display: none;
+  }
+}
