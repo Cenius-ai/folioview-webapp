@@ -43,7 +43,7 @@ See [`INSTALL.md`](INSTALL.md) for full setup and usage instructions.
 
 ## Architecture
 
-The repository contains 76 files of Full-stack app source, organised under `data/`, `folioview/`, `scripts/`, `static/`, `templates/`, `tests/`. `install.sh` provisions dependencies and seeds demo data so the app starts with something real to explore. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
+The repository contains 64 files of Full-stack app source, organised under `data/`, `folioview/`, `scripts/`, `static/`, `templates/`, `tests/`. `install.sh` provisions dependencies and seeds demo data so the app starts with something real to explore. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
 
 ## Usage guide
 
